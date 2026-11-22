@@ -52,13 +52,15 @@ With the `ProteinBinding` environment active, run:
 python src/__main__.py
 ```
 
-To use another compatible HRas structure and author chain ID:
+To view another compatible H-Ras structure and author chain ID:
 
 ```bash
 python src/__main__.py --structure /path/to/hras.pdb --chain B
 ```
 
-PDB and mmCIF files, including `.gz`, are supported. 
+PDB and mmCIF files, including `.gz`, are supported. Scoring always uses the backend’s 4EFL chain A reference. A steric clash ratio of 1 means the same clash score as wild type. An EM change of 0 means the interface energy score is unchanged.
+
+The first calculation for a substitution builds its structure with PDBFixer and OpenMM. Later runs reuse the PDB in `src/backend/data/mutants/`.
 
 ## Project structure
 
@@ -90,7 +92,8 @@ The main files and their responsibilities:
 │   │   └── hras.py             # Parser/contact-table mapping and scoring adapter
 │   ├── backend/
 │   │   ├── structure_parser.py # PDB/mmCIF parser
-│   │   └── aa_array.py         # Fixed contact sites
+│   │   ├── aa_array.py         # Fixed contact sites and EM score
+│   │   └── run_back.py         # Mutation scoring entry point (steric, em)
 │   └── resources/
 │       └── vendor/
 │           └── 3Dmol.min.js    # Downloaded locally; excluded from Git

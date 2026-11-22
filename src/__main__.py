@@ -53,6 +53,7 @@ def main() -> int:
         parser.error(str(exc))
     app.aboutToQuit.connect(tasks.wait_for_done)
     window.show()
+    window.show_tutorial()
     return app.exec()
 
 

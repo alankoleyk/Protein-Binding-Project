@@ -62,7 +62,8 @@ class PredictionRequest:
 @dataclass(frozen=True)
 class PredictionResult:
     request: PredictionRequest
-    predicted: float
+    steric: float
+    em: float
 
 
 @dataclass(frozen=True)

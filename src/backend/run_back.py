@@ -11,9 +11,12 @@ Assumes these modules sit in the same folder as this file:
 
 from pathlib import Path
 
-import aa_array
-import mutant_struc_gen
-import steric_hin as steric
+if __package__:
+    from . import aa_array, mutant_struc_gen, steric_hin as steric
+else:  # Direct script invocation
+    import aa_array
+    import mutant_struc_gen
+    import steric_hin as steric
 
 # ---- settings (adjust paths to your project layout) -----------------------
 HERE = Path(__file__).resolve().parent   # folder containing this script

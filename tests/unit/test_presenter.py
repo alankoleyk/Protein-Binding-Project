@@ -48,7 +48,6 @@ class PresenterTests(unittest.TestCase):
         self.tasks.finish()
         self.assertFalse(self.view.state.busy)
         self.assertEqual(self.view.state.prediction.request.label, "D33A")
-        self.assertAlmostEqual(self.view.state.prediction.predicted, 2.2)
 
     def test_old_completion_leaves_the_new_request_busy(self):
         self.presenter.predict()

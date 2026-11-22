@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from Bio.SeqUtils import seq3
 
@@ -43,14 +44,13 @@ class HrasAdapterTests(unittest.TestCase):
         self.assertEqual(structure.residue(ResidueKey("A", 33)).partners, ("K", "K"))
         self.assertFalse(structure.residue(ResidueKey("A", 11)).partners)
 
-    def test_score_uses_backend_contacts_including_duplicate_partners(self):
+    @patch("adapters.hras.run_back", return_value={"steric": 1.0123, "em": -0.4})
+    def test_adapter_maps_both_backend_scores(self, score):
         request = PredictionRequest("4EFL", ResidueKey("A", 33), "D", "A")
         result = self.backend.predict(request)
-        # Two D-K contacts each change from -1.1 to 0 under the backend rule.
-        self.assertAlmostEqual(result.predicted, 2.2)
+        score.assert_called_once_with("D33A")
+        self.assertEqual((result.steric, result.em), (1.0123, -0.4))
         self.assertEqual(result.request, request)
-        unchanged_energy = self.backend.predict(replace(request, replacement="E"))
-        self.assertAlmostEqual(unchanged_energy.predicted, 0.0)
 
     def test_adapter_rejects_unsupported_requests_before_scoring(self):
         valid = PredictionRequest("4EFL", ResidueKey("A", 33), "D", "A")
@@ -68,6 +68,7 @@ class HrasAdapterTests(unittest.TestCase):
                 self.backend.predict(request)
 
     def test_pdb_and_gzip_use_author_chain_and_residue_numbers(self):
+        reference = self.backend.predict(PredictionRequest("4EFL", ResidueKey("A", 33), "D", "A"))
         with tempfile.TemporaryDirectory() as directory:
             for suffix in (".pdb", ".pdb.gz"):
                 with self.subTest(suffix=suffix):
@@ -82,7 +83,7 @@ class HrasAdapterTests(unittest.TestCase):
                     result = backend.predict(
                         PredictionRequest("HRAS", ResidueKey("B", 33), "D", "A")
                     )
-                    self.assertAlmostEqual(result.predicted, 2.2)
+                    self.assertEqual((result.steric, result.em), (reference.steric, reference.em))
 
     def test_incompatible_structure_is_reported_at_load_time(self):
         with tempfile.TemporaryDirectory() as directory:

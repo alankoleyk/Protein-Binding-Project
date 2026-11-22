@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from backend.aa_array import AA, CONTACTS, binding_strength
+from backend.aa_array import AA, CONTACTS
+from backend.run_back import run_back
 from backend.structure_parser import parse_structure
 from contracts import Chain, PredictionRequest, PredictionResult, Residue, ResidueKey, Structure
 
@@ -57,6 +58,7 @@ class HrasBackend:
             raise ValueError("Mutations are limited to the predefined HRas contact sites.")
         if request.replacement not in AA or request.replacement == request.original:
             raise ValueError("Choose a different standard amino acid for the mutation.")
-        # The backend checks the original letter against CONTACTS as well.
-        score = binding_strength([request.label])
-        return PredictionResult(request, float(score))
+        if request.original != self.structure.residue(request.residue).letter:
+            raise ValueError("The original amino acid does not match the selected residue.")
+        scores = run_back(request.label)
+        return PredictionResult(request, steric=scores["steric"], em=scores["em"])

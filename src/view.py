@@ -3,7 +3,6 @@
 from collections import Counter
 
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -13,6 +12,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLayout,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -161,34 +161,6 @@ class SequenceGrid(QWidget):
             self._arrange()
 
 
-class AffinityScale(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.value = None
-        self.setFixedHeight(30)
-        self.setAccessibleName("Placeholder score scale, minus four to plus four")
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        gradient = QLinearGradient(0, 0, self.width(), 0)
-        gradient.setColorAt(0, QColor("#858585"))
-        gradient.setColorAt(0.5, QColor("#454545"))
-        gradient.setColorAt(1, QColor("#c7c7c7"))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(gradient)
-        painter.drawRoundedRect(0, 5, self.width(), 4, 2, 2)
-        if self.value is not None:
-            x = round((min(4, max(-4, self.value)) + 4) / 8 * (self.width() - 4)) + 2
-            painter.setPen(QPen(QColor("#eeeeee"), 2))
-            painter.drawLine(x, 2, x, 12)
-        painter.setPen(QColor("#989898"))
-        painter.drawText(0, 27, "Tighter −4")
-        painter.drawText(self.width() // 2 - 4, 27, "0")
-        text = "+4 Weaker"
-        painter.drawText(self.width() - painter.fontMetrics().horizontalAdvance(text), 27, text)
-
-
 class MainWindow(QMainWindow):
     residue_selected = Signal(object)
     replacement_changed = Signal(str)
@@ -223,6 +195,16 @@ class MainWindow(QMainWindow):
         viewer.residue_selected.connect(self.residue_selected)
         viewer.ready.connect(self._viewer_ready)
         viewer.failed.connect(self._viewer_failed)
+
+    def show_tutorial(self):
+        QMessageBox.information(
+            self,
+            "Getting started",
+            "Explore how changing one amino acid in H-Ras may affect its contact with PI3K.\n\n"
+            "1. Drag to rotate the structure and scroll to zoom.\n"
+            "2. Select a highlighted contact site in the 3D view or the sequence.\n"
+            "3. Choose a replacement amino acid and click Calculate scores.",
+        )
 
     def _build_left(self):
         left = QWidget()
@@ -397,7 +379,7 @@ class MainWindow(QMainWindow):
             lambda: self.replacement_changed.emit(self.replacement.currentData())
         )
         inputs_layout.addLayout(row(label("Replace with", "muted"), self.replacement))
-        self.predict_button = QPushButton("Calculate mutation score  →")
+        self.predict_button = QPushButton("Calculate scores")
         self.predict_button.setObjectName("predictButton")
         self.predict_button.setMinimumHeight(28)
         self.predict_button.clicked.connect(self.prediction_requested)
@@ -405,19 +387,14 @@ class MainWindow(QMainWindow):
         layout.addWidget(inputs)
 
         result, result_layout = card("resultCard")
-        self.prediction_title = label("Mutation score", "muted")
-        result_layout.addWidget(
-            section_header(self.prediction_title, badge(42, "RULE", "ruleBadge"))
-        )
-        self.prediction_value = label("—", "predictionValue")
-        value_row = row(self.prediction_value, label("score units", "muted"))
-        value_row.addStretch()
-        self.prediction_direction = label("Ready to calculate", "predictionDirection")
-        value_row.addWidget(self.prediction_direction)
-        result_layout.addLayout(value_row)
-        self.scale = AffinityScale()
-        result_layout.addWidget(self.scale)
-        self.prediction_note = label("Placeholder rule · Not a calibrated ΔΔG", "muted", wrap=True)
+        self.prediction_title = label("Mutation scores", "sectionTitle")
+        result_layout.addWidget(section_header(self.prediction_title))
+        self.steric_value = label("—", "scoreValue")
+        self.em_value = label("—", "scoreValue")
+        result_layout.addLayout(row(label("Steric clash ratio", "muted"), self.steric_value))
+        result_layout.addLayout(row(label("EM score change", "muted"), self.em_value))
+        result_layout.addWidget(label("Scoring reference · 4EFL chain A", "muted"))
+        self.prediction_note = label("", "muted", wrap=True)
         result_layout.addWidget(self.prediction_note)
         layout.addWidget(result)
 
@@ -428,7 +405,7 @@ class MainWindow(QMainWindow):
         )
         self.partner_summary = label("", "muted", wrap=True)
         partners_layout.addWidget(self.partner_summary)
-        partners_layout.addWidget(label("PI3K coordinates are not loaded.", "muted"))
+        partners_layout.addWidget(label("Only the H-Ras chain is shown.", "muted"))
         layout.addWidget(partners)
         layout.addStretch()
         return scroll
@@ -489,7 +466,7 @@ class MainWindow(QMainWindow):
         self.viewer.show_state(state)
         self.replacement.setEnabled(state.can_mutate)
         self.predict_button.setEnabled(state.can_mutate and not state.busy)
-        self.predict_button.setText("Calculating…" if state.busy else "Calculate mutation score  →")
+        self.predict_button.setText("Calculating…" if state.busy else "Calculate scores")
         self._show_prediction(state)
 
         self.partner_count.setText(str(len(residue.partners)))
@@ -505,31 +482,16 @@ class MainWindow(QMainWindow):
     def _show_prediction(self, state):
         result = state.prediction
         self.prediction_title.setText(
-            f"Mutation score · {state.request.label}" if state.can_mutate else "Mutation score"
+            f"Mutation scores · {state.request.label}" if state.can_mutate else "Mutation scores"
         )
-        value = result.predicted if result else None
-        self.prediction_value.setText(f"{value:+.2f}" if value is not None else "—")
-        self.scale.value = value
-        self.scale.update()
-        note = "To be calibrated"
+        self.steric_value.setText(f"{result.steric:.4f}×" if result else "—")
+        self.em_value.setText(f"{result.em:+.2f}" if result else "—")
         if state.error:
-            direction, note = "Calculation failed", state.error
+            note = f"Calculation failed · {state.error}"
         elif state.busy:
-            direction = "Calculating…"
+            note = "Calculating…"
         elif not state.can_mutate:
-            direction, note = (
-                "View only",
-                "Select a highlighted contact site to calculate a mutation.",
-            )
-        elif result is None:
-            direction = "Ready to calculate"
+            note = "Select a highlighted contact site to calculate scores."
         else:
-            direction = (
-                "↗  Weaker (rule)"
-                if value > 0
-                else "↘  Tighter (rule)"
-                if value < 0
-                else "No change"
-            )
-        self.prediction_direction.setText(direction)
+            note = "Above 1× means more steric clash. A negative EM change favors binding."
         self.prediction_note.setText(note)

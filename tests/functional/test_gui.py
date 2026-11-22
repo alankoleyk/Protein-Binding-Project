@@ -89,9 +89,10 @@ class GuiTests(unittest.TestCase):
         self.window.replacement.setCurrentIndex(self.window.replacement.findData("A"))
         self.window.predict_button.click()
         self.wait_for(lambda: self.presenter.state.prediction is not None)
-        self.assertEqual(self.window.prediction_value.text(), "+2.20")
-        self.assertEqual(self.presenter.state.prediction.request.label, "D33A")
-        self.assertEqual(self.window.prediction_note.text(), "To be calibrated")
+        result = self.presenter.state.prediction
+        self.assertEqual(result.request.label, "D33A")
+        self.assertEqual(self.window.em_value.text(), f"{result.em:+.2f}")
+        self.assertEqual(self.window.steric_value.text(), f"{result.steric:.4f}×")
 
 
 if __name__ == "__main__":
