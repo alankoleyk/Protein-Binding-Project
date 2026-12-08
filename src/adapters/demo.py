@@ -1,4 +1,4 @@
-"""Real, precomputed 1BRS geometry with explicitly invented prediction fixtures."""
+"""Real, precomputed 1BRS geometry with explicitly invented fixtures."""
 
 import json
 from pathlib import Path
@@ -14,9 +14,12 @@ from contracts import (
 )
 
 DATA = Path(__file__).with_name("demo_residues.json")
-STRUCTURE_PATH = Path(__file__).resolve().parents[1] / "resources/demo/1brs.pdb"
+STRUCTURE_PATH = (
+    Path(__file__).resolve().parents[1] / "resources/demo/1brs.pdb"
+)
 
-# These pairs are invented UI examples, not model outputs or experimental measurements.
+# These pairs are invented UI examples, not model outputs or experimental
+# measurements.
 PREDICTIONS = {
     ("D", 39, "A"): (3.2, 3.7),
     ("D", 39, "N"): (1.65, 2.0),
@@ -57,21 +60,29 @@ class DemoBackend:
             title="Barnase × Barstar",
             description="Bacillus amyloliquefaciens · X-ray · 2.00 Å",
             path=STRUCTURE_PATH,
-            chains=(Chain("A", "Barnase", "#62d7bf"), Chain("D", "Barstar", "#a699ef")),
+            chains=(
+                Chain("A", "Barnase", "#62d7bf"),
+                Chain("D", "Barstar", "#a699ef"),
+            ),
             residues=residues,
             initial_selection=ResidueKey("D", 39),
         )
 
-    def find_interface(self, structure: Structure, cutoff: float) -> tuple[ResidueKey, ...]:
+    def find_interface(
+        self, structure: Structure, cutoff: float
+    ) -> tuple[ResidueKey, ...]:
         return tuple(
             residue.key
             for residue in structure.residues
-            if any(neighbor.distance <= cutoff for neighbor in residue.neighbors)
+            if any(
+                neighbor.distance <= cutoff for neighbor in residue.neighbors
+            )
         )
 
     def predict(self, request: PredictionRequest) -> PredictionResult:
+        residue = request.residue
         values = PREDICTIONS.get(
-            (request.residue.chain, request.residue.number, request.replacement)
+            (residue.chain, residue.number, request.replacement)
         )
         if values is None:
             return PredictionResult(request, None, None)

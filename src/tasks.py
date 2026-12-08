@@ -21,9 +21,12 @@ class _Task(QRunnable):
         try:
             result = self.work()
         except Exception as exc:
-            # This is the worker boundary: report failures instead of losing them in a thread.
+            # This is the worker boundary: report failures instead of
+            # losing them in a thread.
             print_exc()
-            self.signals.finished.emit(self.job_id, None, f"{type(exc).__name__}: {exc}")
+            self.signals.finished.emit(
+                self.job_id, None, f"{type(exc).__name__}: {exc}"
+            )
         else:
             self.signals.finished.emit(self.job_id, result, "")
 

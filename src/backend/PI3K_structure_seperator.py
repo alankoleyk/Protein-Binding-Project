@@ -1,8 +1,8 @@
-'''
-this script takes the PI3k -Gamma strcuture bound to IPI-549 inhibitor, the only one available due to the volatility of the 
-binding pocket on PI3K, and strips away the inhibitor structure, leaving only PI3K in its active form
-
-'''
+"""
+This script takes the PI3K-gamma structure bound to the IPI-549 inhibitor,
+the only one available due to the volatility of the binding pocket on PI3K,
+and strips away the inhibitor structure, leaving only PI3K in its active form.
+"""
 
 import os
 from Bio.PDB import MMCIFParser, PDBIO, Select
@@ -18,11 +18,13 @@ class ProteinOnly(Select):
 
 # Paths
 data_dir = "data"
-input_file = os.path.join(data_dir, "6XRL.cif")  
+input_file = os.path.join(data_dir, "6XRL.cif")
 output_file = os.path.join(data_dir, "pi3k_gamma_apo_isolated.pdb")
 
 if not os.path.exists(input_file):
-    raise FileNotFoundError(f"Could not find {input_file}. Current directory: {os.getcwd()}")
+    raise FileNotFoundError(
+        f"Could not find {input_file}. Current directory: {os.getcwd()}"
+    )
 
 parser = MMCIFParser(QUIET=True)
 structure = parser.get_structure("PI3K", input_file)

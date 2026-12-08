@@ -34,9 +34,10 @@ class PresenterTests(unittest.TestCase):
         self.presenter.set_cutoff(5.5)
         self.assertEqual(len(self.view.state.interface), 46)
         residue = self.view.state.structure.residue(ResidueKey("D", 39))
-        self.assertEqual(sum(neighbor.distance <= 5.5 for neighbor in residue.neighbors), 8)
+        close = sum(neighbor.distance <= 5.5 for neighbor in residue.neighbors)
+        self.assertEqual(close, 8)
 
-    def test_prediction_reports_busy_then_a_result_for_the_submitted_mutation(self):
+    def test_prediction_reports_busy_then_result_for_submitted_mutation(self):
         self.presenter.predict()
         self.assertTrue(self.view.state.busy)
         self.presenter.predict()
@@ -70,7 +71,7 @@ class PresenterTests(unittest.TestCase):
         self.presenter.set_sequence_chain("A")
         self.assertEqual(self.view.state.prediction, result)
 
-    def test_residue_selection_switches_chain_and_avoids_identity_substitution(self):
+    def test_residue_selection_switches_chain_and_avoids_identity(self):
         self.presenter.select_residue(ResidueKey("A", 11))
         self.assertEqual(self.view.state.sequence_chain, "A")
         self.assertEqual(self.view.state.replacement, "G")

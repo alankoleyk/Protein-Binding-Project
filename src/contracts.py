@@ -59,7 +59,10 @@ class PredictionRequest:
 
     @property
     def label(self) -> str:
-        return f"{self.original}{self.residue.number}{self.residue.insertion}{self.replacement}"
+        return (
+            f"{self.original}{self.residue.number}"
+            f"{self.residue.insertion}{self.replacement}"
+        )
 
 
 @dataclass(frozen=True)
@@ -101,7 +104,9 @@ class ViewPort(Protocol):
 class BackendPort(Protocol):
     def load_structure(self) -> Structure: ...
 
-    def find_interface(self, structure: Structure, cutoff: float) -> tuple[ResidueKey, ...]: ...
+    def find_interface(
+        self, structure: Structure, cutoff: float
+    ) -> tuple[ResidueKey, ...]: ...
 
     def predict(self, request: PredictionRequest) -> PredictionResult: ...
 

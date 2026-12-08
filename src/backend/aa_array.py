@@ -3,7 +3,7 @@ import pandas as pd
 
 AA = list("ACDEFGHIKLMNPQRSTVWY")
 
-# Kyte-Doolittle hydrophobicity and charge (inputs to the placeholder rule)
+# Kyte-Doolittle hydrophobicity and charge
 KD = dict(A=1.8, R=-4.5, N=-3.5, D=-3.5, C=2.5, Q=-3.5, E=-3.5, G=-0.4,
           H=-3.2, I=4.5, L=3.8, K=-3.9, M=1.9, F=2.8, P=-1.6, S=-0.8,
           T=-0.7, W=-0.9, Y=-1.3, V=4.2)
@@ -33,7 +33,8 @@ matrix = pd.DataFrame(
 def binding(ras_aa, pi3k_aa):
     return matrix.loc[ras_aa, pi3k_aa]
 
-print(binding("D", "R"))
+
+# print(binding("D", "R"))
 
 CONTACTS = {
     25: ("Q", ["L", "S"]),
@@ -47,6 +48,7 @@ CONTACTS = {
     63: ("E", ["K"]),        # K234
     64: ("Y", ["K"]),        # K234
 }
+
 
 def parse_mutation(m):
     m = m.strip().upper()
@@ -64,7 +66,10 @@ def binding_strength(mutations):
         if pos not in CONTACTS:
             raise ValueError(f"{m}: residue {pos} is not a contact residue")
         if CONTACTS[pos][0] != wt:
-            raise ValueError(f"{m}: residue {pos} is {CONTACTS[pos][0]} in the contact table, not {wt}")
+            raise ValueError(
+                f"{m}: residue {pos} is {CONTACTS[pos][0]} "
+                f"in the contact table, not {wt}"
+            )
         if pos in mutated:
             raise ValueError(f"Residue {pos} mutated more than once")
         mutated[pos] = new
@@ -77,5 +82,5 @@ def binding_strength(mutations):
             mut_total += binding(new_aa, p)
     return mut_total - wt_total
 
-binding_strength(["Q25L"])
 
+binding_strength(["Q25L"])

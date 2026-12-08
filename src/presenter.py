@@ -43,11 +43,15 @@ class MainPresenter:
         replacement = self.state.replacement
         if replacement == residue.letter:
             replacement = "G" if residue.letter == "A" else "A"
-        self._invalidate(selected=key, sequence_chain=key.chain, replacement=replacement)
+        self._invalidate(
+            selected=key, sequence_chain=key.chain, replacement=replacement
+        )
 
     def set_cutoff(self, cutoff: float) -> None:
         if cutoff != self.state.cutoff:
-            interface = self.backend.find_interface(self.state.structure, cutoff)
+            interface = self.backend.find_interface(
+                self.state.structure, cutoff
+            )
             self._invalidate(cutoff=cutoff, interface=interface)
 
     def set_replacement(self, replacement: str) -> None:

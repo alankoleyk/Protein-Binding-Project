@@ -1,8 +1,3 @@
-RAS_CIF, RAS_CHAIN = "data/4EFL.cif", "A"
-PI3K_FILE, PI3K_CHAIN = "data/pi3k_gamma_apo_isolated.pdb", "A"
-TEMPLATE_CIF = "data/1HE8.cif"
-
-
 """
 Steric clash score for HRas / PI3K bound exactly as in a template complex.
 
@@ -20,17 +15,25 @@ from Bio.PDB import MMCIFParser, PDBParser, Superimposer
 from Bio.Align import PairwiseAligner
 from Bio.Data.IUPACData import protein_letters_3to1
 
+RAS_CIF, RAS_CHAIN = "data/4EFL.cif", "A"
+PI3K_FILE, PI3K_CHAIN = "data/pi3k_gamma_apo_isolated.pdb", "A"
+TEMPLATE_CIF = "data/1HE8.cif"
+
 # ---- user settings --------------------------------------------------------
 TEMPLATE_FILE = "data/1HE8.cif"
 TMPL_RAS_CHAIN, TMPL_PI3K_CHAIN = "B", "A"
-TOLERANCE = 0.4   # allowed vdW overlap (A) before an atom pair counts as a clash
+# Allowed vdW overlap (A) before an atom pair counts as a clash
+TOLERANCE = 0.4
 
 # Structures to score: (label, ras_file, ras_chain, pi3k_file, pi3k_chain)
 # The FIRST entry is the reference (e.g. wild type); its relative score = 1.0
 
-
 MODELS = [
-    ("wildtype", "data/4EFL.cif", "A", "data/pi3k_gamma_apo_isolated.pdb", "A"),
+    (
+        "wildtype",
+        "data/4EFL.cif", "A",
+        "data/pi3k_gamma_apo_isolated.pdb", "A",
+    ),
     # ("mutant1", "hras_mut1.cif", "A", "pi3k_mut1.pdb", "A"),
 ]
 # ---------------------------------------------------------------------------
@@ -51,12 +54,12 @@ def get_chain(path, chain_id):
 
 
 def get_residues(chain):
-    """Return the standard amino-acid residues of a chain (no water/ligands)."""
+    """Return the standard residues of a chain (no water/ligands)."""
     return [r for r in chain if r.id[0] == " "]
 
 
 def get_heavy_atoms(chain):
-    """Return (coords Nx3, vdW radii N) for all non-hydrogen atoms of a chain."""
+    """Return (coords Nx3, vdW radii N) for non-hydrogen atoms of a chain."""
     coords, radii = [], []
     for res in get_residues(chain):
         for atom in res:
@@ -71,8 +74,10 @@ def get_heavy_atoms(chain):
 
 def get_sequence(residues):
     """Return the one-letter sequence string for a list of residues."""
-    return "".join(protein_letters_3to1.get(r.get_resname().title(), "X")
-                   for r in residues)
+    return "".join(
+        protein_letters_3to1.get(r.get_resname().title(), "X")
+        for r in residues
+    )
 
 
 def matched_ca_atoms(fixed_chain, moving_chain):
@@ -81,7 +86,8 @@ def matched_ca_atoms(fixed_chain, moving_chain):
     (fixed, moving) for the aligned residue pairs. Alignment lets mutants and
     models with different numbering still map onto the template.
     """
-    fixed_res, moving_res = get_residues(fixed_chain), get_residues(moving_chain)
+    fixed_res = get_residues(fixed_chain)
+    moving_res = get_residues(moving_chain)
     aligner = PairwiseAligner()
     aligner.mode = "global"
     aln = aligner.align(get_sequence(fixed_res), get_sequence(moving_res))[0]
@@ -158,7 +164,7 @@ def main(verbose=False):
             print(f"{label:12s} {raw:9.3f}  {raw / ref:8.3f}  {n:7d}  "
                   f"{r1:8.2f}  {r2:9.2f}")
     return float(results[-1][1] / ref)
- 
- 
+
+
 if __name__ == "__main__":
     print(main(verbose=True))

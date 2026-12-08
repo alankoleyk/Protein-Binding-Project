@@ -70,7 +70,9 @@ class MoleculeView(QWebEngineView):
                 "code": structure.code,
                 "pdb": structure.path.read_text(),
                 "chains": [asdict(chain) for chain in structure.chains],
-                "residues": [asdict(residue.key) for residue in structure.residues],
+                "residues": [
+                    asdict(residue.key) for residue in structure.residues
+                ],
             }
         )
         if self._initialized:

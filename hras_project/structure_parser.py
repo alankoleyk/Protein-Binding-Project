@@ -18,7 +18,7 @@ Usage
     s.coords.shape                         # (n_atoms, 3) numpy array
     s.ligands                              # non-water hetero residues
     s.ca_coords["A"]                       # CA coordinates for chain A
-    s.to_dataframe()                       # pandas DataFrame (if pandas installed)
+    s.to_dataframe()                       # pandas DataFrame (if installed)
 
 CLI
 ---
@@ -46,9 +46,9 @@ _NUCLEOTIDES = {
 }
 
 
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------------- #
 # Data containers
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------------- #
 @dataclass
 class AtomRecord:
     serial: int
@@ -136,17 +136,20 @@ class ParsedStructure:
     cell: Optional[dict[str, float]] = None  # a, b, c, alpha, beta, gamma
 
     # Raw dictionaries, in case you need something not surfaced above
-    header: dict[str, Any] = field(default_factory=dict)  # Bio header (PDB) / {}
-    mmcif_dict: dict[str, Any] = field(default_factory=dict)  # full MMCIF2Dict
+    # header: Bio header (PDB) / {}; mmcif_dict: full MMCIF2Dict
+    header: dict[str, Any] = field(default_factory=dict)
+    mmcif_dict: dict[str, Any] = field(default_factory=dict)
 
-    # Entities (mmCIF only): entity_id -> {"description", "type", "sequence", "chains"}
+    # Entities (mmCIF only):
+    # entity_id -> {"description", "type", "sequence", "chains"}
     entities: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     # Models / chains / residues / atoms
     n_models: int = 0
     models: dict[int, dict[str, ChainRecord]] = field(default_factory=dict)
-    atoms: list[AtomRecord] = field(default_factory=list)  # all models, flat
-    residues: list[ResidueRecord] = field(default_factory=list)  # all models, flat
+    # All models, flat
+    atoms: list[AtomRecord] = field(default_factory=list)
+    residues: list[ResidueRecord] = field(default_factory=list)
 
     # The underlying Bio.PDB Structure object, for anything custom
     bio_structure: Any = None
@@ -197,7 +200,9 @@ class ParsedStructure:
 
     @property
     def bfactors(self) -> np.ndarray:
-        return np.array([a.bfactor for a in self.atoms if a.model == 0], dtype=float)
+        return np.array(
+            [a.bfactor for a in self.atoms if a.model == 0], dtype=float
+        )
 
     def to_dataframe(self):
         """All atoms (all models) as a pandas DataFrame."""
@@ -229,9 +234,9 @@ class ParsedStructure:
         return "\n".join(lines)
 
 
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------------- #
 # Helpers
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------------- #
 def _detect_format(path: Path) -> str:
     suffixes = [s.lower() for s in path.suffixes]
     if suffixes and suffixes[-1] == ".gz":
@@ -247,17 +252,21 @@ def _detect_format(path: Path) -> str:
         for line in fh:
             if line.startswith("data_"):
                 return "mmcif"
-            if line.startswith(("HEADER", "ATOM", "HETATM", "REMARK", "TITLE")):
+            if line.startswith(
+                ("HEADER", "ATOM", "HETATM", "REMARK", "TITLE")
+            ):
                 return "pdb"
     raise ValueError(f"Could not determine file format for {path}")
 
 
 def _open_text(path: Path):
-    return gzip.open(path, "rt") if path.suffix.lower() == ".gz" else open(path, "rt")
+    if path.suffix.lower() == ".gz":
+        return gzip.open(path, "rt")
+    return open(path, "rt")
 
 
 def _first(d: dict, key: str) -> Optional[str]:
-    """MMCIF2Dict returns lists for most keys; return the first usable value."""
+    """MMCIF2Dict returns lists for most keys; return first usable value."""
     v = d.get(key)
     if v is None:
         return None
@@ -307,15 +316,21 @@ def _mmcif_metadata(s: ParsedStructure, d: dict) -> None:
         ),
         None,
     )
-    s.deposition_date = _first(d, "_pdbx_database_status.recvd_initial_deposition_date")
+    s.deposition_date = _first(
+        d, "_pdbx_database_status.recvd_initial_deposition_date"
+    )
     s.release_date = _first(d, "_pdbx_audit_revision_history.revision_date")
     s.keywords = _first(d, "_struct_keywords.text")
     s.space_group = _first(d, "_symmetry.space_group_name_H-M")
     cell = {
         k: _to_float(_first(d, f"_cell.{src}"))
         for k, src in (
-            ("a", "length_a"), ("b", "length_b"), ("c", "length_c"),
-            ("alpha", "angle_alpha"), ("beta", "angle_beta"), ("gamma", "angle_gamma"),
+            ("a", "length_a"),
+            ("b", "length_b"),
+            ("c", "length_c"),
+            ("alpha", "angle_alpha"),
+            ("beta", "angle_beta"),
+            ("gamma", "angle_gamma"),
         )
     }
     s.cell = cell if any(v is not None for v in cell.values()) else None
@@ -338,7 +353,10 @@ def _mmcif_metadata(s: ParsedStructure, d: dict) -> None:
     for i, desc, typ in zip(ids, descs, types):
         seq, chains = poly.get(i, (None, []))
         s.entities[i] = {
-            "description": desc, "type": typ, "sequence": seq, "chains": chains,
+            "description": desc,
+            "type": typ,
+            "sequence": seq,
+            "chains": chains,
         }
 
 
@@ -352,10 +370,12 @@ def _pdb_metadata(s: ParsedStructure, header: dict) -> None:
     s.keywords = header.get("keywords") or None
 
 
-# --------------------------------------------------------------------------- #
+# ------------------------------------------------------------------------- #
 # Main entry point
-# --------------------------------------------------------------------------- #
-def parse_structure(path: str | Path, structure_id: Optional[str] = None) -> ParsedStructure:
+# ------------------------------------------------------------------------- #
+def parse_structure(
+    path: str | Path, structure_id: Optional[str] = None
+) -> ParsedStructure:
     """Parse a PDB or mmCIF file (optionally .gz) into a ParsedStructure."""
     path = Path(path)
     if not path.exists():
