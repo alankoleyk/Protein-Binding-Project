@@ -50,7 +50,9 @@ class HrasAdapterTests(unittest.TestCase):
         )
         self.assertFalse(structure.residue(ResidueKey("A", 11)).partners)
 
-    @patch("adapters.hras.run_back", return_value={"steric": 1.0123, "em": -0.4})
+    @patch(
+        "adapters.hras.run_back", return_value={"steric": 1.0123, "em": -0.4}
+    )
     def test_adapter_maps_both_backend_scores(self, score):
         request = PredictionRequest("4EFL", ResidueKey("A", 33), "D", "A")
         result = self.backend.predict(request)

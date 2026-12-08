@@ -443,7 +443,9 @@ class MainWindow(QMainWindow):
         result_layout.addLayout(
             row(label("EM score change", "muted"), self.em_value)
         )
-        result_layout.addWidget(label("Scoring reference · 4EFL chain A", "muted"))
+        result_layout.addWidget(
+            label("Scoring reference · 4EFL chain A", "muted")
+        )
         self.prediction_note = label("", "muted", wrap=True)
         result_layout.addWidget(self.prediction_note)
         layout.addWidget(result)
@@ -458,7 +460,9 @@ class MainWindow(QMainWindow):
         )
         self.partner_summary = label("", "muted", wrap=True)
         partners_layout.addWidget(self.partner_summary)
-        partners_layout.addWidget(label("Only the H-Ras chain is shown.", "muted"))
+        partners_layout.addWidget(
+            label("Only the H-Ras chain is shown.", "muted")
+        )
         layout.addWidget(partners)
         layout.addStretch()
         return scroll
@@ -498,7 +502,9 @@ class MainWindow(QMainWindow):
                 self.replacement.clear()
                 for letter, name in AMINO_ACIDS.items():
                     if letter != residue.letter:
-                        self.replacement.addItem(f"{name} ({letter})", letter)
+                        self.replacement.addItem(
+                            f"{name} ({letter})", letter
+                        )
             self.replacement.setCurrentIndex(
                 self.replacement.findData(state.replacement)
             )
@@ -513,7 +519,9 @@ class MainWindow(QMainWindow):
                 self.representation.findData(state.representation)
             )
 
-        self.contact_count.setText(f"{len(state.structure.contact_sites)} sites")
+        self.contact_count.setText(
+            f"{len(state.structure.contact_sites)} sites"
+        )
         self.residue_badge.setText(
             f'{residue.letter}<br>'
             f'<span style="font-size:10px">{residue.name}</span>'
@@ -561,8 +569,12 @@ class MainWindow(QMainWindow):
             f"Mutation scores · {state.request.label}"
             if state.can_mutate else "Mutation scores"
         )
-        self.steric_value.setText(f"{result.steric:.4f}×" if result else "—")
-        self.em_value.setText(f"{result.em:+.2f}" if result else "—")
+        self.steric_value.setText(
+            f"{result.steric:.4f}×" if result else "—"
+        )
+        self.em_value.setText(
+            f"{result.em:+.2f}" if result else "—"
+        )
         if state.error:
             note = f"Calculation failed · {state.error}"
         elif state.busy:
