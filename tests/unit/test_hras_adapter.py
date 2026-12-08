@@ -13,7 +13,7 @@ from contracts import PredictionRequest, ResidueKey
 
 
 def contact_pdb(chain="B", changed_position=None, insertion=" "):
-    """Small author-numbered structure; the extra insertion is not a contact site."""
+    """Small author-numbered structure; insertion is not a contact site."""
     lines = []
     for serial, (number, (letter, _)) in enumerate(CONTACTS.items(), 1):
         name = seq3("A" if number == changed_position else letter).upper()
@@ -96,7 +96,9 @@ class HrasAdapterTests(unittest.TestCase):
                         ResidueKey("B", 33, "A"), structure.contact_sites
                     )
                     result = backend.predict(
-                        PredictionRequest("HRAS", ResidueKey("B", 33), "D", "A")
+                        PredictionRequest(
+                            "HRAS", ResidueKey("B", 33), "D", "A"
+                        )
                     )
                     self.assertEqual(
                         (result.steric, result.em),
