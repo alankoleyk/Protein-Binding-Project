@@ -5,7 +5,8 @@ and strips away the inhibitor structure, leaving only PI3K in its active form.
 """
 
 import os
-from Bio.PDB import MMCIFParser, PDBIO, Select
+
+from Bio.PDB import PDBIO, MMCIFParser, Select
 from Bio.PDB.Polypeptide import is_aa
 
 

@@ -10,10 +10,10 @@ Requires: biopython, numpy, scipy
 """
 
 import numpy as np
-from scipy.spatial import cKDTree
-from Bio.PDB import MMCIFParser, PDBParser, Superimposer
 from Bio.Align import PairwiseAligner
 from Bio.Data.IUPACData import protein_letters_3to1
+from Bio.PDB import MMCIFParser, PDBParser, Superimposer
+from scipy.spatial import cKDTree
 
 RAS_CIF, RAS_CHAIN = "data/4EFL.cif", "A"
 PI3K_FILE, PI3K_CHAIN = "data/pi3k_gamma_apo_isolated.pdb", "A"
