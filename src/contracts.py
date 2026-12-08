@@ -41,10 +41,14 @@ class Structure:
 
     @property
     def contact_sites(self) -> tuple[ResidueKey, ...]:
-        return tuple(residue.key for residue in self.residues if residue.partners)
+        return tuple(
+            residue.key for residue in self.residues if residue.partners
+        )
 
     def residue(self, key: ResidueKey) -> Residue:
-        return next(residue for residue in self.residues if residue.key == key)
+        return next(
+            residue for residue in self.residues if residue.key == key
+        )
 
 
 @dataclass(frozen=True)
@@ -56,7 +60,10 @@ class PredictionRequest:
 
     @property
     def label(self) -> str:
-        return f"{self.original}{self.residue.number}{self.residue.insertion}{self.replacement}"
+        return (
+            f"{self.original}{self.residue.number}"
+            f"{self.residue.insertion}{self.replacement}"
+        )
 
 
 @dataclass(frozen=True)

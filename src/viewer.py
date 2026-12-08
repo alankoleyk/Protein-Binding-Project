@@ -87,7 +87,9 @@ class MoleculeView(QWebEngineView):
         payload = json.dumps(
             {
                 "selected": asdict(state.selected),
-                "contacts": [asdict(key) for key in state.structure.contact_sites],
+                "contacts": [
+                    asdict(key) for key in state.structure.contact_sites
+                ],
                 "highlight": state.highlight,
                 "representation": state.representation,
             }

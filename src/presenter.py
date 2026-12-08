@@ -43,7 +43,11 @@ class MainPresenter:
         replacement = self.state.replacement
         if replacement == residue.letter:
             replacement = "G" if residue.letter == "A" else "A"
-        self._invalidate(selected=key, sequence_chain=key.chain, replacement=replacement)
+        self._invalidate(
+            selected=key,
+            sequence_chain=key.chain,
+            replacement=replacement,
+        )
 
     def set_replacement(self, replacement: str) -> None:
         if self.state.can_mutate and replacement != self.state.replacement:
