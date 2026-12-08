@@ -1,4 +1,5 @@
-"""Real Qt/WebEngine checks; run with a desktop session and the local 3Dmol resource."""
+"""Real Qt/WebEngine checks; run with a desktop session and the local 3Dmol
+resource."""
 
 import json
 import time

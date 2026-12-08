@@ -75,7 +75,10 @@ class HrasBackend:
             raise ValueError(
                 "Mutations are limited to the predefined HRas contact sites."
             )
-        if request.replacement not in AA or request.replacement == request.original:
+        if (
+            request.replacement not in AA
+            or request.replacement == request.original
+        ):
             raise ValueError(
                 "Choose a different standard amino acid for the mutation."
             )

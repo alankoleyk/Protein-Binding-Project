@@ -67,7 +67,9 @@ def row(*widgets):
 def card(name="card"):
     widget = QFrame()
     widget.setObjectName(name)
-    widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+    widget.setSizePolicy(
+        QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum
+    )
     layout = QVBoxLayout(widget)
     layout.setContentsMargins(12, 10, 12, 10)
     layout.setSpacing(7)

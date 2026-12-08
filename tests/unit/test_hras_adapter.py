@@ -19,12 +19,14 @@ def contact_pdb(chain="B", changed_position=None, insertion=" "):
         name = seq3("A" if number == changed_position else letter).upper()
         lines.append(
             f"ATOM  {serial:5d}  CA  {name} {chain}{number:4d} "
-            f"   {serial * 3.8:8.3f}{0.0:8.3f}{0.0:8.3f}  1.00 20.00           C  "
+            f"   {serial * 3.8:8.3f}{0.0:8.3f}{0.0:8.3f}"
+            "  1.00 20.00           C  "
         )
     if insertion != " ":
         lines.append(
             f"ATOM     11  CA  ASP {chain}  33{insertion}"
-            f"   {42.0:8.3f}{0.0:8.3f}{0.0:8.3f}  1.00 20.00           C  "
+            f"   {42.0:8.3f}{0.0:8.3f}{0.0:8.3f}"
+            "  1.00 20.00           C  "
         )
     return "\n".join(lines) + "\nEND\n"
 
