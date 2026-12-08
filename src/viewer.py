@@ -75,7 +75,9 @@ class MoleculeView(QWebEngineView):
                 "data": data,
                 "format": structure.file_format,
                 "chains": [asdict(chain) for chain in structure.chains],
-                "residues": [asdict(residue.key) for residue in structure.residues],
+                "residues": [
+                    asdict(residue.key) for residue in structure.residues
+                ],
             }
         )
         if self._initialized:

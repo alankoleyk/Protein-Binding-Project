@@ -9,8 +9,8 @@ Requires: pdbfixer, openmm  (conda install -c conda-forge pdbfixer)
 
 import os
 
-from pdbfixer import PDBFixer
 from openmm.app import PDBFile
+from pdbfixer import PDBFixer
 
 OUT_DIR = os.path.join("data", "mutants")   # all mutant files are written here
 
