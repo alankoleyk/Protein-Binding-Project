@@ -1,4 +1,5 @@
-"""Real Qt/WebEngine checks; run with a desktop session and the local 3Dmol resource."""
+"""Real Qt/WebEngine checks; run with a desktop session and the local 3Dmol
+resource."""
 
 import json
 import time
@@ -62,7 +63,9 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(actual["chains"], ["A"])
         self.assertEqual(len(actual["residues"]), 166)
         self.assertFalse(actual["hetero"])
-        self.assertTrue({25, 33, 36, 37, 38, 39, 40, 41, 63, 64} <= set(actual["residues"]))
+        self.assertTrue(
+            {25, 33, 36, 37, 38, 39, 40, 41, 63, 64} <= set(actual["residues"])
+        )
         self.assertEqual(self.window.contact_count.text(), "10 sites")
         self.assertFalse(self.window.chain.isVisible())
 
@@ -82,17 +85,23 @@ class GuiTests(unittest.TestCase):
               atom.callback(atom, viewer);
             })()
         """)
-        self.wait_for(lambda: self.presenter.state.selected == ResidueKey("A", 33))
+        self.wait_for(
+            lambda: self.presenter.state.selected == ResidueKey("A", 33)
+        )
         self.assertTrue(self.window.replacement.isEnabled())
         self.assertTrue(self.window.predict_button.isEnabled())
         self.assertIn("Lysine (K) × 2", self.window.partner_summary.text())
-        self.window.replacement.setCurrentIndex(self.window.replacement.findData("A"))
+        self.window.replacement.setCurrentIndex(
+            self.window.replacement.findData("A")
+        )
         self.window.predict_button.click()
         self.wait_for(lambda: self.presenter.state.prediction is not None)
         result = self.presenter.state.prediction
         self.assertEqual(result.request.label, "D33A")
         self.assertEqual(self.window.em_value.text(), f"{result.em:+.2f}")
-        self.assertEqual(self.window.steric_value.text(), f"{result.steric:.4f}×")
+        self.assertEqual(
+            self.window.steric_value.text(), f"{result.steric:.4f}×"
+        )
 
 
 if __name__ == "__main__":

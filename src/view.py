@@ -67,7 +67,9 @@ def row(*widgets):
 def card(name="card"):
     widget = QFrame()
     widget.setObjectName(name)
-    widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+    widget.setSizePolicy(
+        QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum
+    )
     layout = QVBoxLayout(widget)
     layout.setContentsMargins(12, 10, 12, 10)
     layout.setSpacing(7)
@@ -108,7 +110,9 @@ class SequenceGrid(QWidget):
         self.grid.setContentsMargins(0, 0, 0, 0)
         self.grid.setSpacing(self.GAP)
         self.grid.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
-        self.grid.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.grid.setAlignment(
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft
+        )
         self.buttons = {}
         self._keys = ()
         self._columns = 0
@@ -124,29 +128,46 @@ class SequenceGrid(QWidget):
             for residue in residues:
                 button = QToolButton()
                 button.setObjectName("residue")
-                button.setText(f"{residue.letter}\n{residue.key.number}{residue.key.insertion}")
+                button.setText(
+                    f"{residue.letter}\n"
+                    f"{residue.key.number}{residue.key.insertion}"
+                )
                 button.setFixedSize(self.CELL_WIDTH, self.CELL_HEIGHT)
                 name = AMINO_ACIDS.get(residue.letter, residue.name)
-                status = "Contact site" if residue.key in contacts else "View only"
-                description = f"{name} {residue.key.number} · Chain {residue.key.chain} · {status}"
+                status = (
+                    "Contact site" if residue.key in contacts else "View only"
+                )
+                description = (
+                    f"{name} {residue.key.number} · "
+                    f"Chain {residue.key.chain} · {status}"
+                )
                 button.setToolTip(description)
                 button.setAccessibleName(description)
                 button.clicked.connect(
-                    lambda checked=False, key=residue.key: self.selected.emit(key)
+                    lambda checked=False, key=residue.key:
+                    self.selected.emit(key)
                 )
                 self.buttons[residue.key] = button
             self._arrange()
         for key, button in self.buttons.items():
-            tone = "selected" if key == selected else "contact" if key in contacts else "muted"
+            tone = (
+                "selected" if key == selected
+                else "contact" if key in contacts
+                else "muted"
+            )
             if button.property("tone") != tone:
                 button.setProperty("tone", tone)
                 button.style().unpolish(button)
                 button.style().polish(button)
 
     def _arrange(self):
-        self._columns = max(1, (self.width() + self.GAP) // (self.CELL_WIDTH + self.GAP))
+        self._columns = max(
+            1, (self.width() + self.GAP) // (self.CELL_WIDTH + self.GAP)
+        )
         for index, button in enumerate(self.buttons.values()):
-            self.grid.addWidget(button, index // self._columns, index % self._columns)
+            self.grid.addWidget(
+                button, index // self._columns, index % self._columns
+            )
         rows = (len(self.buttons) + self._columns - 1) // self._columns
         height = max(0, rows * (self.CELL_HEIGHT + self.GAP) - self.GAP)
         self.setMinimumHeight(height)
@@ -157,7 +178,10 @@ class SequenceGrid(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if max(1, (self.width() + self.GAP) // (self.CELL_WIDTH + self.GAP)) != self._columns:
+        if (
+            max(1, (self.width() + self.GAP) // (self.CELL_WIDTH + self.GAP))
+            != self._columns
+        ):
             self._arrange()
 
 
@@ -200,9 +224,11 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self,
             "Getting started",
-            "Explore how changing one amino acid in H-Ras may affect its contact with PI3K.\n\n"
+            "Explore how changing one amino acid in H-Ras may affect its "
+            "contact with PI3K.\n\n"
             "1. Drag to rotate the structure and scroll to zoom.\n"
-            "2. Select a highlighted contact site in the 3D view or the sequence.\n"
+            "2. Select a highlighted contact site in the 3D view or the "
+            "sequence.\n"
             "3. Choose a replacement amino acid and click Calculate scores.",
         )
 
@@ -212,7 +238,9 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
         structure_card, structure_layout = card()
-        structure_card.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        structure_card.setSizePolicy(
+            QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding
+        )
         structure_layout.setContentsMargins(0, 0, 0, 0)
         structure_layout.setSpacing(0)
         heading = QWidget()
@@ -262,10 +290,14 @@ class MainWindow(QMainWindow):
         for text in ("Cartoon", "Sticks", "Surface"):
             self.representation.addItem(text, text.lower())
         self.representation.currentIndexChanged.connect(
-            lambda: self.representation_changed.emit(self.representation.currentData())
+            lambda: self.representation_changed.emit(
+                self.representation.currentData()
+            )
         )
         controls_layout.addWidget(self.representation)
-        controls.setToolTip("Drag to rotate · Scroll to zoom · Click a residue to select")
+        controls.setToolTip(
+            "Drag to rotate · Scroll to zoom · Click a residue to select"
+        )
         structure_layout.addWidget(controls)
         layout.addWidget(structure_card, 1)
 
@@ -280,7 +312,9 @@ class MainWindow(QMainWindow):
         )
         sequence_layout.addWidget(
             section_header(
-                label("Residue sequence", "sectionTitle"), self.sequence_count, self.chain
+                label("Residue sequence", "sectionTitle"),
+                self.sequence_count,
+                self.chain,
             )
         )
         self.sequence = SequenceGrid()
@@ -294,7 +328,8 @@ class MainWindow(QMainWindow):
             lambda height: sequence_scroll.setFixedHeight(min(height, 132))
         )
         sequence_scroll.setToolTip(
-            "Highlighted contact sites can be mutated; other residues are view only"
+            "Highlighted contact sites can be mutated; other residues are "
+            "view only"
         )
         sequence_layout.addWidget(sequence_scroll)
         layout.addWidget(sequence_card)
@@ -307,7 +342,9 @@ class MainWindow(QMainWindow):
         button.setAccessibleName(hint)
         button.setFixedSize(26, 24)
         button.setEnabled(False)
-        button.clicked.connect(lambda checked=False: self._camera(command, checked))
+        button.clicked.connect(
+            lambda checked=False: self._camera(command, checked)
+        )
         self.camera_buttons.append(button)
         return button
 
@@ -346,9 +383,14 @@ class MainWindow(QMainWindow):
         inputs, inputs_layout = card()
         self.contact_count = badge(64)
         inputs_layout.addWidget(
-            section_header(label("Contact sites & mutation", "sectionTitle"), self.contact_count)
+            section_header(
+                label("Contact sites & mutation", "sectionTitle"),
+                self.contact_count,
+            )
         )
-        inputs_layout.addWidget(label("Predefined HRas–PI3K contact sites", "muted"))
+        inputs_layout.addWidget(
+            label("Predefined HRas–PI3K contact sites", "muted")
+        )
         self.highlight = QCheckBox("Highlight contact sites")
         self.highlight.setObjectName("highlightContacts")
         self.highlight.setChecked(True)
@@ -376,9 +418,13 @@ class MainWindow(QMainWindow):
         self.replacement.setObjectName("replacement")
         self.replacement.setAccessibleName("Replacement amino acid")
         self.replacement.currentIndexChanged.connect(
-            lambda: self.replacement_changed.emit(self.replacement.currentData())
+            lambda: self.replacement_changed.emit(
+                self.replacement.currentData()
+            )
         )
-        inputs_layout.addLayout(row(label("Replace with", "muted"), self.replacement))
+        inputs_layout.addLayout(
+            row(label("Replace with", "muted"), self.replacement)
+        )
         self.predict_button = QPushButton("Calculate scores")
         self.predict_button.setObjectName("predictButton")
         self.predict_button.setMinimumHeight(28)
@@ -391,9 +437,15 @@ class MainWindow(QMainWindow):
         result_layout.addWidget(section_header(self.prediction_title))
         self.steric_value = label("—", "scoreValue")
         self.em_value = label("—", "scoreValue")
-        result_layout.addLayout(row(label("Steric clash ratio", "muted"), self.steric_value))
-        result_layout.addLayout(row(label("EM score change", "muted"), self.em_value))
-        result_layout.addWidget(label("Scoring reference · 4EFL chain A", "muted"))
+        result_layout.addLayout(
+            row(label("Steric clash ratio", "muted"), self.steric_value)
+        )
+        result_layout.addLayout(
+            row(label("EM score change", "muted"), self.em_value)
+        )
+        result_layout.addWidget(
+            label("Scoring reference · 4EFL chain A", "muted")
+        )
         self.prediction_note = label("", "muted", wrap=True)
         result_layout.addWidget(self.prediction_note)
         layout.addWidget(result)
@@ -401,11 +453,16 @@ class MainWindow(QMainWindow):
         partners, partners_layout = card()
         self.partner_count = badge(32)
         partners_layout.addWidget(
-            section_header(label("PI3K contact partners", "sectionTitle"), self.partner_count)
+            section_header(
+                label("PI3K contact partners", "sectionTitle"),
+                self.partner_count,
+            )
         )
         self.partner_summary = label("", "muted", wrap=True)
         partners_layout.addWidget(self.partner_summary)
-        partners_layout.addWidget(label("Only the H-Ras chain is shown.", "muted"))
+        partners_layout.addWidget(
+            label("Only the H-Ras chain is shown.", "muted")
+        )
         layout.addWidget(partners)
         layout.addStretch()
         return scroll
@@ -418,11 +475,13 @@ class MainWindow(QMainWindow):
             self.structure_description.setText(state.structure.description)
             self.pdb_link.setText(
                 f'<a style="color:#ababab;text-decoration:none" '
-                f'href="https://www.rcsb.org/structure/{state.structure.code}">View in PDB ↗</a>'
+                f'href="https://www.rcsb.org/structure/'
+                f'{state.structure.code}">View in PDB ↗</a>'
             )
             self.legend.setText(
                 " &nbsp; ".join(
-                    f'<span style="color:{chain.color}">●</span> {chain.name} · {chain.id}'
+                    f'<span style="color:{chain.color}">●</span> '
+                    f'{chain.name} · {chain.id}'
                     for chain in state.structure.chains
                 )
                 + ' &nbsp; <span style="color:#f2c477">●</span> Selected'
@@ -430,7 +489,9 @@ class MainWindow(QMainWindow):
             with QSignalBlocker(self.chain):
                 self.chain.clear()
                 for chain in state.structure.chains:
-                    self.chain.addItem(f"{chain.id} · {chain.name}", chain.id)
+                    self.chain.addItem(
+                        f"{chain.id} · {chain.name}", chain.id
+                    )
             self.chain.setVisible(len(state.structure.chains) > 1)
             self.viewer.load_structure(state.structure)
 
@@ -441,32 +502,55 @@ class MainWindow(QMainWindow):
                 self.replacement.clear()
                 for letter, name in AMINO_ACIDS.items():
                     if letter != residue.letter:
-                        self.replacement.addItem(f"{name} ({letter})", letter)
-            self.replacement.setCurrentIndex(self.replacement.findData(state.replacement))
+                        self.replacement.addItem(
+                            f"{name} ({letter})", letter
+                        )
+            self.replacement.setCurrentIndex(
+                self.replacement.findData(state.replacement)
+            )
         with QSignalBlocker(self.chain):
-            self.chain.setCurrentIndex(self.chain.findData(state.sequence_chain))
+            self.chain.setCurrentIndex(
+                self.chain.findData(state.sequence_chain)
+            )
         with QSignalBlocker(self.highlight):
             self.highlight.setChecked(state.highlight)
         with QSignalBlocker(self.representation):
-            self.representation.setCurrentIndex(self.representation.findData(state.representation))
+            self.representation.setCurrentIndex(
+                self.representation.findData(state.representation)
+            )
 
-        self.contact_count.setText(f"{len(state.structure.contact_sites)} sites")
+        self.contact_count.setText(
+            f"{len(state.structure.contact_sites)} sites"
+        )
         self.residue_badge.setText(
-            f'{residue.letter}<br><span style="font-size:10px">{residue.name}</span>'
+            f'{residue.letter}<br>'
+            f'<span style="font-size:10px">{residue.name}</span>'
         )
         name = AMINO_ACIDS.get(residue.letter, residue.name)
-        self.residue_name.setText(f"{name} {state.selected.number}{state.selected.insertion}")
-        membership = "Contact site" if state.can_mutate else "View only · Not a contact site"
-        self.residue_details.setText(f"Chain {state.selected.chain} · {membership}")
-        chain_residues = tuple(
-            r for r in state.structure.residues if r.key.chain == state.sequence_chain
+        self.residue_name.setText(
+            f"{name} {state.selected.number}{state.selected.insertion}"
         )
-        self.sequence.show_residues(chain_residues, state.structure.contact_sites, state.selected)
+        membership = (
+            "Contact site" if state.can_mutate
+            else "View only · Not a contact site"
+        )
+        self.residue_details.setText(
+            f"Chain {state.selected.chain} · {membership}"
+        )
+        chain_residues = tuple(
+            r for r in state.structure.residues
+            if r.key.chain == state.sequence_chain
+        )
+        self.sequence.show_residues(
+            chain_residues, state.structure.contact_sites, state.selected
+        )
         self.sequence_count.setText(f"{len(chain_residues)} residues")
         self.viewer.show_state(state)
         self.replacement.setEnabled(state.can_mutate)
         self.predict_button.setEnabled(state.can_mutate and not state.busy)
-        self.predict_button.setText("Calculating…" if state.busy else "Calculate scores")
+        self.predict_button.setText(
+            "Calculating…" if state.busy else "Calculate scores"
+        )
         self._show_prediction(state)
 
         self.partner_count.setText(str(len(residue.partners)))
@@ -482,10 +566,15 @@ class MainWindow(QMainWindow):
     def _show_prediction(self, state):
         result = state.prediction
         self.prediction_title.setText(
-            f"Mutation scores · {state.request.label}" if state.can_mutate else "Mutation scores"
+            f"Mutation scores · {state.request.label}"
+            if state.can_mutate else "Mutation scores"
         )
-        self.steric_value.setText(f"{result.steric:.4f}×" if result else "—")
-        self.em_value.setText(f"{result.em:+.2f}" if result else "—")
+        self.steric_value.setText(
+            f"{result.steric:.4f}×" if result else "—"
+        )
+        self.em_value.setText(
+            f"{result.em:+.2f}" if result else "—"
+        )
         if state.error:
             note = f"Calculation failed · {state.error}"
         elif state.busy:
@@ -493,5 +582,8 @@ class MainWindow(QMainWindow):
         elif not state.can_mutate:
             note = "Select a highlighted contact site to calculate scores."
         else:
-            note = "Above 1× means more steric clash. A negative EM change favors binding."
+            note = (
+                "Above 1× means more steric clash. "
+                "A negative EM change favors binding."
+            )
         self.prediction_note.setText(note)

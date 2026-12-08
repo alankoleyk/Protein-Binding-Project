@@ -31,9 +31,13 @@ def create_window(path=DEFAULT_STRUCTURE, chain_id="A"):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Explore predefined HRas contact-site mutations.")
+    parser = argparse.ArgumentParser(
+        description="Explore predefined HRas contact-site mutations."
+    )
     parser.add_argument("--structure", type=Path, default=DEFAULT_STRUCTURE)
-    parser.add_argument("--chain", default="A", help="HRas author chain ID (default: A)")
+    parser.add_argument(
+        "--chain", default="A", help="HRas author chain ID (default: A)"
+    )
     args = parser.parse_args()
     app = QApplication(sys.argv)
     app.setApplicationName("ProteinBinding")

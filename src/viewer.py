@@ -75,7 +75,9 @@ class MoleculeView(QWebEngineView):
                 "data": data,
                 "format": structure.file_format,
                 "chains": [asdict(chain) for chain in structure.chains],
-                "residues": [asdict(residue.key) for residue in structure.residues],
+                "residues": [
+                    asdict(residue.key) for residue in structure.residues
+                ],
             }
         )
         if self._initialized:
@@ -85,7 +87,9 @@ class MoleculeView(QWebEngineView):
         payload = json.dumps(
             {
                 "selected": asdict(state.selected),
-                "contacts": [asdict(key) for key in state.structure.contact_sites],
+                "contacts": [
+                    asdict(key) for key in state.structure.contact_sites
+                ],
                 "highlight": state.highlight,
                 "representation": state.representation,
             }
