@@ -9,7 +9,7 @@ defaults:
     shell: bash -l {0}
 
 jobs:
-  run_style_check:
+    run_style_check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,6 +18,7 @@ jobs:
           environment-file: environment.yml
           init-shell: bash
       - run: pycodestyle $(git ls-files "*.py")
+      - run: ruff check .
 
   run_unit_tests:
     runs-on: ubuntu-latest
