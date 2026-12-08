@@ -13,10 +13,8 @@ Assumes these modules sit in the same folder as this file:
 
 from pathlib import Path
 
-import aa_array
-import mutant_struc_gen
-import score
-import steric_hin as steric
+from . import aa_array, mutant_struc_gen, score
+from . import steric_hin as steric
 
 # ---- settings (adjust paths to your project layout) -----------------------
 HERE = Path(__file__).resolve().parent  # folder containing this script
@@ -61,8 +59,20 @@ def steric_value(mutant_file):
     steric.TMPL_RAS_CHAIN = TMPL_RAS_CHAIN
     steric.TMPL_PI3K_CHAIN = TMPL_PI3K_CHAIN
     steric.MODELS = [
-        ("wildtype", str(WT_RAS_FILE), RAS_CHAIN, str(PI3K_FILE), PI3K_CHAIN),
-        ("mutant", str(mutant_file), RAS_CHAIN, str(PI3K_FILE), PI3K_CHAIN),
+        (
+            "wildtype",
+            str(WT_RAS_FILE),
+            RAS_CHAIN,
+            str(PI3K_FILE),
+            PI3K_CHAIN,
+        ),
+        (
+            "mutant",
+            str(mutant_file),
+            RAS_CHAIN,
+            str(PI3K_FILE),
+            PI3K_CHAIN,
+        ),
     ]
     return steric.main()
 
