@@ -52,5 +52,8 @@ dist/
 *.log
 .ipynb_checkpoints/
 
+# Locally generated mutant structures
+src/backend/data/mutants/*.pdb
+
 # All resources directories and their contents
 **/resources/
