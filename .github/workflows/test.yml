@@ -30,7 +30,7 @@ jobs:
           init-shell: bash
       - run: PYTHONPATH=src python -m unittest discover -s tests/unit -v
 
-    run_functional_tests:
+  run_functional_tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
