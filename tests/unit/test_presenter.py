@@ -1,7 +1,6 @@
 import unittest
 
 from adapters.hras import HrasBackend
-from backend import aa_array, mutant_struc_gen, score
 from contracts import ResidueKey
 from presenter import MainPresenter
 

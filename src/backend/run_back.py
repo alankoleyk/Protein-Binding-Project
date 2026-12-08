@@ -12,15 +12,24 @@ Assumes these modules sit in the same folder as this file:
 """
 
 from pathlib import Path
+import sys
 
-from . import aa_array, mutant_struc_gen, score
-from . import steric_hin as steric
-
-# ---- settings (adjust paths to your project layout) -----------------------
 HERE = Path(__file__).resolve().parent  # folder containing this script
 DATA_DIR = HERE / "data"  # local data/ folder next to run_back.py
 MUTANT_DIR = DATA_DIR / "mutants"
 
+try:
+    from . import aa_array, mutant_struc_gen, score
+    from . import steric_hin as steric
+except ImportError:
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import aa_array
+    import mutant_struc_gen
+    import score
+    import steric_hin as steric
+
+# ---- settings (adjust paths to your project layout) -----------------------
 WT_RAS_FILE = DATA_DIR / "4EFL.cif"
 RAS_CHAIN = "A"
 PI3K_FILE = DATA_DIR / "pi3k_gamma_apo_isolated.pdb"
