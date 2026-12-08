@@ -11,8 +11,8 @@ Assumes these modules sit in the same folder as this file:
     score.py              (contains score_mutation)
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent  # folder containing this script
 DATA_DIR = HERE / "data"  # local data/ folder next to run_back.py
